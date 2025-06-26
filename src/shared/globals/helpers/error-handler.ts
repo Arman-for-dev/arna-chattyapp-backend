@@ -75,7 +75,7 @@ export class ServerError extends CustomError {
   }
 }
 
-export class JoiValidationError extends CustomError {
+export class JoiRequestValidationError extends CustomError {
   statusCode = HTTP_STATUS.BAD_REQUEST;
   status = 'error';
 
