@@ -7,6 +7,13 @@ class AuthService {
     await AuthModel.create(data);
   }
 
+  public async updatePasswordToken(authId: string, token: string, tokenExpiration: number): Promise<void> {
+    await AuthModel.updateOne({_id:authId}, {
+      passwordResetToken: token,
+      passwordResetExpires: tokenExpiration
+    });
+  }
+
   public async getUserByUsernameOrEmail(
     username: string,
     email: string
@@ -31,6 +38,24 @@ class AuthService {
 
     return user;
   }
+
+  public async getUserByEmail(email: string): Promise<ANIAuthDocument> {
+    const user: ANIAuthDocument = (await AuthModel.findOne({
+      email: Helpers.lowerCase(email)
+    }).exec()) as ANIAuthDocument;
+
+    return user;
+  }
+
+  public async getAuthUserByPasswordToken(token: string): Promise<ANIAuthDocument> {
+    const user: ANIAuthDocument = (await AuthModel.findOne({
+      passwordResetToken: token,
+      passwordResetExpires: { $gt: Date.now() }
+    }).exec()) as ANIAuthDocument;
+
+    return user;
+  }
+
 }
 
 export const authService: AuthService = new AuthService();

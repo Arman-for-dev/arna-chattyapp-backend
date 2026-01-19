@@ -5,8 +5,9 @@ import Queue, { Job } from 'bull';
 import Logger from 'bunyan';
 import { createBullBoard } from '@bull-board/api';
 import { ANIAuthJob } from '@auth/interfaces/auth.interface';
+import { ANIEmailJob } from '@user/interfaces/user.interface';
 
-type ANIBaseJobData = ANIAuthJob;
+type ANIBaseJobData = ANIAuthJob | ANIEmailJob;
 
 let bullAdapters: BullAdapter[] = [];
 
