@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
-import { config } from './config';
 import Logger from 'bunyan';
+import { config } from '@root/config';
+import { redisConnection } from '@service/redis/redis.connection';
+
 const log: Logger = config.createLogger('database');
 
 export default () => {
@@ -9,6 +11,7 @@ export default () => {
       .connect(`${config.MONGODB_URI}`)
       .then(() => {
         log.error('Successfully connected to database');
+        redisConnection.connect();
       })
       .catch((err) => {
         log.error(`Error connecting to database`, err);

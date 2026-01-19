@@ -1,6 +1,6 @@
 import Joi, { ObjectSchema } from 'joi';
 
-const signupSchema: ObjectSchema = Joi.object().keys({
+const signupSchema: ObjectSchema = Joi.object({
   username: Joi.string().required().min(4).max(8).messages({
     'string.base': 'Username must be of type string',
     'string.min': 'Invalid username',

@@ -13,16 +13,16 @@ import hpp from 'hpp';
 import compression from 'compression';
 import cookieSession from 'cookie-session';
 import { Server } from 'socket.io';
+import { config } from '@root/config';
 import { createClient } from 'redis';
 import { createAdapter } from '@socket.io/redis-adapter';
 import HTTP_STATUS from 'http-status-codes';
-import applicationRoute from './routes';
-import { config } from './config';
-import {
-  ANErrorResponse,
-  CustomError
-} from './shared/globals/helpers/error-handler';
+import applicationRoute from '@root/routes';
+
 import Logger from 'bunyan';
+import { ANErrorResponse, CustomError } from '@global/helpers/error-handler';
+import { SocketIoPostHandler } from '@socket/post';
+import { SocketIoFollowerHandler } from '@socket/follower';
 // import "express-async-errors"
 
 const SERVER_PORT = 5000;
@@ -100,6 +100,7 @@ export class ArnaChattyServer {
       const httpServer: http.Server = new http.Server(app);
       const socketIO: Server = await this.createSocketIO(httpServer);
       this.startHttpServer(httpServer);
+      this.socketIoConnections(socketIO);
     } catch (error) {
       log.error(error);
     }
@@ -122,11 +123,15 @@ export class ArnaChattyServer {
   }
 
   private startHttpServer(httpServer: http.Server): void {
-    log.error(`Server has started with prot ${process.pid}`);
+    log.error(`Server has started with port ${process.pid}`);
     httpServer.listen(SERVER_PORT, () => {
       log.error(`Server running on port ${SERVER_PORT}`);
     });
   }
 
-  private socketIoConnections(io: Server): void {}
+  private socketIoConnections(io: Server): void {
+    const postSocketHandler: SocketIoPostHandler = new SocketIoPostHandler(io);
+    const followerSocketHandler: SocketIoFollowerHandler = new SocketIoFollowerHandler(io);
+    postSocketHandler.listen();
+  }
 }
